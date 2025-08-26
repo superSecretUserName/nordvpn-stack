@@ -14,7 +14,6 @@ Minimal setup to run a **VPN gateway container** (Gluetun) on a Pi 5. Any contai
   - `VPN_TYPE=wireguard`
   - `WIREGUARD_PRIVATE_KEY=${WIREGUARD_PRIVATE_KEY}`
   - `SERVER_COUNTRIES=${SERVER_COUNTRIES}`  
-  (See compose for exact envs.) :contentReference[oaicite:1]{index=1}
 
 ---
 

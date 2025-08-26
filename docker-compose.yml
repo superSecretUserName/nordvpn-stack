@@ -1,13 +1,27 @@
 services:
   gluetun:
+    image: qmcgaw/gluetun:latest
     container_name: gluetun
-    image: qmcgaw/gluetun
+    restart: unless-stopped
     cap_add:
       - NET_ADMIN
     devices:
       - /dev/net/tun:/dev/net/tun
     environment:
+      - TZ=America/New_York
       - VPN_SERVICE_PROVIDER=nordvpn
       - VPN_TYPE=wireguard
       - WIREGUARD_PRIVATE_KEY=${WIREGUARD_PRIVATE_KEY}
-      - SERVER_COUNTRIES=${SERVER_COUNTRIES}
+      - WIREGUARD_ADDRESSES=10.5.0.2/32
+      # pick one (or none) of these server selectors
+      - SERVER_COUNTRIES=${SERVER_COUNTRIES:-United States}
+      # Optional: let containers behind gluetun reach your LAN/Tailscale directly
+      - FIREWALL_OUTBOUND_SUBNETS=192.168.0.0/16,100.64.0.0/10
+    ports:
+      - "6789:6789/tcp"  # expose NZBGet UI via gluetun IF nzbget uses network_mode: container:gluetun
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/health | grep -qi 'ok\\|healthy'"]
+      interval: 30s
+      timeout: 10s
+      retries: 6
+
